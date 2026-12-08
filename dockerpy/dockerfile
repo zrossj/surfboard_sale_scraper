@@ -1,4 +1,4 @@
-FROM python:3.11-alpine
+FROM python:3.12.10-bookworm
 
 ENV DISPLAY=:99
 WORKDIR /app
@@ -11,36 +11,25 @@ COPY cron_job /etc/crontabs/root
 RUN touch /var/log/cron.log
 
 
-RUN apk update && \
-    apk add \
+    RUN apt-get update && apt-get install -y \
     gcc \
     g++ \
-    musl-dev \
     libffi-dev \
     make \
-    libc++ \
-    libc++-dev \
-    && apk add --virtual .build-deps gcc g++ make musl-dev
-
-
-RUN apk update && \
-    apk add \
-    firefox \
-    dbus \
-    ttf-freefont \
-    xorg-server \
-    xf86-video-vesa \
-    bash \
+    firefox-esr \
+    dbus-x11 \
+    fonts-freefont-ttf \
+    xvfb \
     curl \
     unzip \
-    xvfb-run \
-    su-exec \
-    libjpeg \
-    libpng
+    wget \
+    cron \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
 
     
 # Install crond and other needed tools
-RUN apk add --no-cache bash curl busybox-suid && \
+RUN curl busybox-suid && \
     chmod u+s /bin/busybox
 
 
